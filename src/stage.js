@@ -19,6 +19,8 @@ function luminousStrips() {
         distanceToEye = max(-view.z,0.);
         vUv = uv;
         gl_Position = projectionMatrix * view;
+        // Cull a whole strip by its center, never individual corners.
+        if ((modelViewMatrix * instanceMatrix[3]).z < -30.) gl_Position = vec4(2.,2.,2.,1.);
       }`,
     fragmentShader: `
       varying vec2 vUv;
@@ -236,8 +238,8 @@ export function createStage(canvas, gl) {
     originY = height * (portrait ? -.185 : -.052)
     // Limit transparent overdraw on high-density phones. Text and the
     // ticket stay at their native resolution on separate layers.
-    const ratio = Math.min(window.devicePixelRatio, touch.matches ? 1.35 : 1.65,
-      Math.sqrt((touch.matches ? 780000 : 2400000)/(w*h)))
+    const ratio = Math.min(window.devicePixelRatio, touch.matches ? 1.125 : 1.65,
+      Math.sqrt((touch.matches ? 520000 : 2400000)/(w*h)))
     renderer.setDrawingBufferSize(w, h, ratio)
   }
   resize()

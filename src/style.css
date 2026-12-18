@@ -173,7 +173,11 @@ h1.display { margin: 3.05svh auto 3.15svh; font-size: min(15vw, 24.6svh); word-s
 .ticket-holder { width: min(70vw, 87svh, 1150px); perspective: 1250px }
 .ticket { position: relative; aspect-ratio: 1680/760; transform-style: preserve-3d; will-change: transform }
 #pass { width: 100%; height: auto }
-.foil { position: absolute; inset: 0; border-radius: 2% / 4%; mix-blend-mode: overlay; background: linear-gradient(113deg, transparent 21%, #fffd 37%, #fff3 40%, transparent 43%,#fff6 48%, transparent 60%); background-size: 200% 100%; background-position: var(--shine,50%) 0; opacity: .55; pointer-events: none }
+.foil { position: absolute; inset: 0; border-radius: 2% / 4%; overflow: hidden; mix-blend-mode: overlay; opacity: .55; pointer-events: none }
+.glint {
+  width: 200%; height: 100%; transform: translateX(-25%); will-change: transform;
+  background: linear-gradient(113deg, transparent 21%, #fffd 37%, #fff3 40%, transparent 43%, #fff6 48%, transparent 60%);
+}
 .save-invite { background: var(--white); color: var(--black) }
 .back { flex-direction: row; gap: .7em }
 .back .icon { transform: rotate(180deg); width: 1.5em }
@@ -274,10 +278,15 @@ h1.display { margin: 3.05svh auto 3.15svh; font-size: min(15vw, 24.6svh); word-s
 @media (pointer: coarse) {
   html { scroll-snap-type: y mandatory }
   .chapter { scroll-snap-stop: always }
+  /* Keep snap positions stable when the browser toolbar reappears. */
+  .finale { min-height: 100svh }
+  main { padding-bottom: calc(100lvh - 100svh) }
+  .headline, .look-layout { will-change: transform, opacity }
   .scroll-cue::before { content: ''; position: absolute; inset: -10px -12px }
   .gallery-nav .circle { width: 46px; height: 46px }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; scroll-snap-type: none }
+  main { padding-bottom: 0 }
   *, *::after, *::before { animation: none !important; transition: none !important }
 }

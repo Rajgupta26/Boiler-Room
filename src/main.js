@@ -85,6 +85,7 @@ $('.save-invite').onclick = async () => {
 }
 const globe = $('.globe').getContext('2d')
 const photo = $('.photograph')
+const hero = $('.hero')
 const headline = $('.headline')
 const foot = $('.hero-foot')
 const wardrobe = $('.wardrobe')
@@ -93,6 +94,7 @@ const title = $('#pass-title')
 const actions = $('.pass-actions')
 const looks = $('.look-layout')
 const ticket = $('.ticket')
+const glint = $('.glint')
 const finale = $('.finale')
 const rig = $('#rig')
 const touch = matchMedia('(pointer: coarse)')
@@ -111,32 +113,27 @@ async function loadStage() {
 }
 loadStage()
 
-let firstLength, secondLength, viewport, heroHeight, resizeTimer
-let progress = 0
+let firstLength, secondLength, heroHeight
 let targetX = 0, targetY = 0
 let needsUpdate = true
 function measure() {
-  viewport = window.innerHeight
-  heroHeight = $('.hero').offsetHeight
+  heroHeight = hero.offsetHeight
   firstLength = wardrobe.offsetTop
   secondLength = finale.offsetTop - firstLength
-  // A sliding address bar can emit dozens of resize events per gesture.
-  // Resize the drawing buffer once the browser chrome has settled.
-  clearTimeout(resizeTimer)
-  if (!motion.matches && stage) {
-    if (touch.matches) resizeTimer = setTimeout(stage.resize, 130)
-    else stage.resize()
-  }
+  if (!motion.matches) stage?.resize()
   needsUpdate = true
 }
 measure()
-new ResizeObserver(measure).observe($('main'))
-window.addEventListener('resize', measure)
+// These sections use the stable small viewport height. A toolbar sliding
+// in or out shouldn't remeasure the route or reallocate the WebGL buffer.
+const sections = new ResizeObserver(measure)
+sections.observe(hero)
+sections.observe(wardrobe)
 window.addEventListener('scroll', () => { needsUpdate = true }, { passive: true })
 window.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' && e.target !== pass) return
   targetX = 2 * e.clientX / window.innerWidth - 1
-  targetY = 2 * e.clientY / viewport - 1
+  targetY = 2 * e.clientY / heroHeight - 1
 })
 function centerView() { targetX = targetY = 0 }
 document.documentElement.onpointerleave = centerView
@@ -154,25 +151,28 @@ motion.addEventListener('change', () => {
 function updatePage() {
   const top = window.scrollY
   const p = clamp(top / firstLength) + clamp((top - firstLength) / secondLength)
-  progress = p
+  // The browser already animates touch momentum and snapping. Sample once
+  // for both layers so the rig can't trail the text on a direction change.
+  scene.scroll = p
   const enter = smooth(p / .68)
   photo.style.opacity = 1 - enter
   if (motion.matches) {
     rig.hidden = true
     photo.style.transform = headline.style.transform = ticket.style.transform = ''
-    looks.style.transform = photos.style.transform = ''
+    looks.style.transform = photos.style.transform = glint.style.transform = ''
     title.style.opacity = actions.style.opacity = downCue.style.opacity = 1
     headline.style.opacity = foot.style.opacity = looks.style.opacity = 1
     return
   }
-  rig.hidden = false
   photo.style.transform = 'scale(' + (1 + .82*enter) + ') rotate(' + (-4*enter) + 'deg)'
-  headline.style.transform = 'translate3d(0,' + (.4 * p * heroHeight) + 'px,' + (p * 1190) + 'px)'
+  // Stop before the invisible headline reaches the perspective plane.
+  const intro = Math.min(p, .34)
+  headline.style.transform = 'translate3d(0,' + (.4 * intro * heroHeight) + 'px,' + (intro * 1190) + 'px)'
   headline.style.opacity = 1 - smooth((p-.03)/.31)
   foot.style.opacity = 1 - smooth(p/.18)
-  const approach = smooth((firstLength-top) / ((portrait.matches ? .77 : .93) * viewport))
+  const approach = smooth((firstLength-top) / ((portrait.matches ? .77 : .93) * heroHeight))
   const exit = smooth((top - firstLength - secondLength + heroHeight) / (.58*heroHeight))
-  looks.style.transform = 'translate3d(0,' + (exit-approach)*viewport*.42 + 'px,' +
+  looks.style.transform = 'translate3d(0,' + (exit-approach)*heroHeight*.42 + 'px,' +
     (exit*470 - approach*880) + 'px) rotateY(' + (-approach*34 - exit*32) + 'deg)'
   looks.style.opacity = 1 - Math.max(approach, exit)
   downCue.style.opacity = 1 - smooth(exit * 2.8)
@@ -182,17 +182,11 @@ let previous = 0, lastGlobe = -1
 function frame(now) {
   requestAnimationFrame(frame)
   const elapsed = now - previous
-  const moving = Math.abs(progress - scene.scroll) > .0005
-  if (!needsUpdate && (motion.matches || (!moving && elapsed < 32))) return
+  if (!needsUpdate && (motion.matches || elapsed < 32)) return
   previous = now
   if (needsUpdate) updatePage()
   needsUpdate = false
-  const p = progress
-  // Smooth out the camera's path between irregular touch scroll samples.
-  // Retain native scroll physics and the exact anchor positions.
-  const damping = touch.matches ? 1 - Math.exp(-elapsed / 64) : 1
-  scene.scroll += (progress - scene.scroll) * damping
-  if (Math.abs(progress - scene.scroll) < .0005) scene.scroll = progress
+  const p = scene.scroll
   const time = motion.matches ? 0 : now * .001
   if (p < .24 && (time-lastGlobe > .05 || motion.matches)) {
     globe.clearRect(0, 0, 290, 200)
@@ -206,7 +200,7 @@ function frame(now) {
   scene.y += (targetY - scene.y)*follow
   scene.pulse = track.paused ? 0 : Math.exp(-10 * (track.currentTime % beat))
   stage?.render(scene)
-  if (p > .25 && p < 1.75) {
+  if (p > .25 && p < 1.55) {
     const turn = portrait.matches ? Math.sin(time*.68)*1.35 : -3
     photos.style.transform = 'rotateY(' + (scene.x*5 + turn) + 'deg) rotateX(' + (-scene.y*4) + 'deg)'
   }
@@ -214,10 +208,10 @@ function frame(now) {
     const approach = smooth((2 - p) / .65)
     const x = scene.x + Math.sin(time * .71) * .28
     const y = scene.y + Math.cos(time * .97) * .21
-    ticket.style.transform = 'translate3d(0,' + (-approach*viewport*.35) + 'px,' + (-approach*530) +
+    ticket.style.transform = 'translate3d(0,' + (-approach*heroHeight*.35) + 'px,' + (-approach*530) +
       'px) rotateY(' + (x*12-approach*81) + 'deg) rotateX(' + (-y*13+approach*23) +
       'deg) rotateZ(' + ((portrait.matches ? -2.7 : -4) + approach * 33) + 'deg)'
-    ticket.style.setProperty('--shine', (50 - x*42 + approach*74)+'%')
+    glint.style.transform = 'translate3d(' + (-25 + x*21 - approach*37) + '%,0,0)'
   }
 }
 requestAnimationFrame(frame)
