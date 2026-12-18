@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080505">
+  <meta name="description" content="You're invited to Kenish and Palak’s Boiler Room After Party. 25th February 2027, 10 PM onwards. Check the dress code and save your invitation.">
+  <title>Kenish &amp; Palak — Boiler Room After Party · 25 February</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" media="(min-aspect-ratio: 1/1)" href="./images/dancefloor.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 2v19M3 12l9 9 9-9"/></symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="environment" aria-hidden="true">
+    <div class="warehouse"></div>
+    <picture class="photograph"><source media="(max-aspect-ratio: 1/1)" srcset="./images/dancefloor-portrait.webp">
+      <img src="./images/dancefloor.webp" width="1672" height="941" alt="" fetchpriority="high">
+    </picture>
+    <canvas id="rig"></canvas>
+    <div class="vignette"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#invitation" aria-label="Boiler Room, back to invitation">
+      <img src="./mark.svg" width="90" height="90" alt="Boiler Room">
+    </a>
+    <button class="sound" type="button" aria-pressed="false" aria-label="Sound">
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span>Sound <span id="sound-state">off</span></span>
+    </button>
+  </header>
+
+  <main>
+    <section class="chapter hero" id="invitation" aria-label="Invitation">
+      <div class="headline">
+        <p class="eyebrow">You’re invited</p>
+        <h1 class="display print"><span>After</span> <span>Party</span></h1>
+        <p class="when">
+          <time datetime="2027-02-25">25<sup>th</sup> February</time>
+          <span class="slashes" aria-hidden="true"></span>
+          <time datetime="2027-02-25T22:00">10 PM onwards</time>
+        </p>
+      </div>
+      <div class="hero-foot">
+        <div class="stamp" aria-hidden="true">
+          <div class="barcode" aria-hidden="true"></div>
+          <p id="serial">787663947105</p>
+        </div>
+        <a class="scroll-cue" href="#dress-code">
+          Scroll to enter
+          <svg viewBox="0 0 24 37" class="down" aria-hidden="true"><path d="M12 0v34m-10-10 10 10 10-10"/></svg>
+        </a>
+        <canvas class="globe" width="290" height="200" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <section class="chapter wardrobe" id="dress-code" aria-labelledby="dress-title">
+      <div class="look-layout">
+        <div class="look-copy">
+          <p class="eyebrow">What to wear</p>
+          <h2 id="dress-title" class="display print">Dress code</h2>
+          <p class="description">Pair a black or metallic silver track jacket with relaxed trousers and sneakers. Finish the look with shades.</p>
+          <ul class="palette" aria-label="Colour options">
+            <li><i></i>Black</li>
+            <li><i></i>Silver</li>
+            <li><i></i>Green</li>
+            <li><i></i>Burgundy</li>
+            <li><i></i>Navy</li>
+          </ul>
+        </div>
+        <div class="gallery" role="region" aria-roledescription="carousel" aria-label="Outfit ideas">
+          <div class="photos">
+            <div class="slide active">
+              <img width="1254" height="1254" src="./images/looks.webp" alt="Black and metallic silver Boiler Room track jackets with dark sunglasses">
+            </div>
+            <div class="slide" aria-hidden="true">
+              <img width="1254" height="1254" src="./images/looks.webp" alt="Women's outfit options with wide-leg trousers, a cropped top or silver shorts">
+            </div>
+            <div class="slide" aria-hidden="true">
+              <img width="1254" height="1254" src="./images/looks.webp" alt="Men's outfit options with a track jacket, a black short-sleeved shirt or a silver jacket">
+            </div>
+            <div class="slide" aria-hidden="true">
+              <img width="1254" height="1254" src="./images/looks.webp" alt="Black and silver jacket backs with Boiler Room, Husband, Wife, Newlyweds and Afterparty prints">
+            </div>
+          </div>
+          <div class="gallery-nav">
+            <button type="button" class="circle prev" aria-label="Previous look"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+            <p aria-live="polite" aria-atomic="true"><span class="counter">01 / 04</span><span class="look-name">Black &amp; silver</span></p>
+            <button type="button" class="circle next" aria-label="Next look"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <a class="scroll-cue next-chapter" href="#guest-pass">Your invite <svg class="icon"><use href="#arrow"/></svg></a>
+    </section>
+
+    <section class="chapter finale" id="guest-pass" aria-labelledby="pass-title">
+      <div class="pass-layout">
+        <h2 id="pass-title" class="eyebrow">See you on the floor</h2>
+        <div class="ticket-holder">
+          <div class="ticket">
+            <canvas id="pass" width="1680" height="760" role="img" aria-label="Kenish &amp; Palak’s Boiler Room After Party. 25th February 2027, 10 PM onwards."></canvas>
+            <div class="foil" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="pass-actions">
+          <button type="button" class="pill save-invite"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Save invite</button>
+        </div>
+      </div>
+      <a class="scroll-cue back" href="#invitation">Back to top <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </section>
+  </main>
+
+  <audio id="track" loop preload="none" src="./audio/victory-lap.mp3"></audio>
+  <div id="notice" role="status"></div>
+</body>
+</html>
